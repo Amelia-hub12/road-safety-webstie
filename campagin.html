@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Road Safety Campaign</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Join the Road Safety Campaign</h1>
+
+  <form id="campaignForm">
+    <input type="text" id="campaignName" placeholder="Your Name" required><br><br>
+    <input type="email" id="campaignEmail" placeholder="Your Email" required><br><br>
+    <input type="text" id="campaignCity" placeholder="Your City"><br><br>
+    <button type="submit">Join Now</button>
+  </form>
+
+  <p id="campaignMsg"></p>
+  <div id="campaignList"></div>
+
+  <script>
+    const form = document.getElementById('campaignForm');
+    const msg = document.getElementById('campaignMsg');
+    const listDiv = document.getElementById('campaignList');
+
+    function renderList() {
+      const subs = JSON.parse(localStorage.getItem('rs_subs') || '[]');
+      if (subs.length === 0) {
+        listDiv.innerHTML = "<p>No one has joined yet.</p>";
+        return;
+      }
+      let html = "<h3>Supporters:</h3><ul>";
+      subs.forEach(s => {
+        html += `<li>${s.name} (${s.city || "Unknown"})</li>`;
+      });
+      html += "</ul>";
+      listDiv.innerHTML = html;
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const n = document.getElementById('campaignName').value.trim();
+      const em = document.getElementById('campaignEmail').value.trim();
+      const city = document.getElementById('campaignCity').value.trim();
+
+      const subs = JSON.parse(localStorage.getItem('rs_subs') || '[]');
+      subs.push({ name:n, email:em, city:city });
+      localStorage.setItem('rs_subs', JSON.stringify(subs));
+
+      msg.innerText = `✅ Thanks ${n}, you joined the campaign!`;
+      form.reset();
+      renderList();
+    });
+
+    renderList();
+  </script>
+</body>
+</html>
